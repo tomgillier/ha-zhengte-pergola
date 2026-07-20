@@ -1,0 +1,6 @@
+{
+  "name": "Zhengte/Mirador Pergola (Tuya Cloud)",
+  "render_readme": true,
+  "domains": ["cover", "light"],
+  "homeassistant": "2024.1.0"
+}
