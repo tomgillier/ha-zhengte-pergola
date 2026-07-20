@@ -27,5 +27,19 @@
     "abort": {
       "already_configured": "Cette pergola est deja configuree"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Scenes lumineuses",
+        "description": "Une scene par ligne, format nom=valeur_brute. Recupere les valeurs avec capture_scenes.py (dans le repo) en selectionnant chaque scene dans l'app Mirador.",
+        "data": {
+          "scenes": "Scenes"
+        }
+      }
+    },
+    "error": {
+      "invalid_scene_format": "Format invalide - chaque ligne doit etre nom=valeur_brute"
+    }
   }
 }

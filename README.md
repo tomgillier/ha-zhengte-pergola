@@ -55,9 +55,9 @@ avec `2008`, vérifiez en premier lieu que vous utilisez bien l'API v2.0.
 | `mode` | sélecteur de zone (mode_1/mode_2/all) | enum | non nécessaire |
 | `work_state` | standby/opening/closing | enum | disponible, non exposé |
 | `switch_led` | éclairage ON/OFF | bool | ✅ testé |
-| `colour_data` | couleur+luminosité, 12 car. hex `HHHH SSSS VVVV` | string | ✅ testé — **seul le bloc V (luminosité) a un effet**, H est inerte sur ce modèle de LED |
+| `colour_data` | couleur+luminosité, 12 car. hex `HHHH SSSS VVVV` | string | ✅ testé — H/S/V vont tous de 0 à 1000 (pas de 10), pas 0-360 comme l'indiquait la description générique Tuya du modèle |
 | `bright_value` | DP standard Tuya luminosité | 10-1000 | ❌ **confirmé inerte**, ignoré |
-| `dreamlight_scene_mode` | scènes/animations préréglées | raw base64 | format binaire non documenté — non exposé en entité, capturable manuellement (voir `/tools`) |
+| `dreamlight_scene_mode` | scènes/animations préréglées | raw base64 | format binaire non documenté — voir section Scènes ci-dessous |
 | `reset` / `stop_reset` | calibration moteur | bool | non exposé (pas un usage courant) |
 
 Pas de support "stop" en cours de course : aucun DP de ce type n'existe

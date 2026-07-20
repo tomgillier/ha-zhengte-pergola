@@ -27,5 +27,19 @@
     "abort": {
       "already_configured": "This pergola is already configured"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Light scenes",
+        "description": "One scene per line, format name=raw_value. Capture values with capture_scenes.py (in the repo) by selecting each scene in the Mirador app.",
+        "data": {
+          "scenes": "Scenes"
+        }
+      }
+    },
+    "error": {
+      "invalid_scene_format": "Invalid format - each line must be name=raw_value"
+    }
   }
 }

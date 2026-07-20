@@ -58,8 +58,10 @@ class PergolaApi:
             raise PergolaApiError(f"Echec de la liste des appareils: {resp}")
         return resp.get("result", [])
 
-    def send_property(self, code: str, value: Any) -> None:
-        """Envoie une commande via l'API v2.0 Send Property.
+    def send_properties(self, properties: dict[str, Any]) -> None:
+        """Envoie plusieurs DP en une seule requete via l'API v2.0 Send
+        Property. Utile pour des changements atomiques (ex: work_mode +
+        dreamlight_scene_mode ensemble pour activer une scene).
 
         NE PAS utiliser /v1.0/iot-03/devices/{id}/commands ici: cette API
         renvoie systematiquement l'erreur 2008 "command or value not
@@ -67,9 +69,13 @@ class PergolaApi:
         confirme par test direct."""
         resp = self._openapi.post(
             f"/v2.0/cloud/thing/{self.device_id}/shadow/properties/issue",
-            {"properties": json.dumps({code: value})},
+            {"properties": json.dumps(properties)},
         )
         if not resp.get("success"):
             raise PergolaApiError(
-                f"Echec de la commande {code}={value}: {resp}"
+                f"Echec de la commande {properties}: {resp}"
             )
+
+    def send_property(self, code: str, value: Any) -> None:
+        """Raccourci pour envoyer un seul DP - voir send_properties()."""
+        self.send_properties({code: value})

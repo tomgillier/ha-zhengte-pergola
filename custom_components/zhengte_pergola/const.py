@@ -49,12 +49,36 @@ ANGLE_MIN = 0
 ANGLE_MAX = 120
 ANGLE_STEP = 5
 
-# colour_data: H confirme SANS AUCUN EFFET visuel sur ce modele de LED
-# (probablement mono-couleur/blanc reglable, reutilise le template DP
-# generique RGB de Tuya sans l'implementer). Seul le bloc V (luminosite)
-# a un effet reel confirme. On fige H et S a des valeurs neutres.
-COLOUR_FIXED_HUE = 0
-COLOUR_FIXED_SATURATION = 1000
+# colour_data: 12 caracteres hex = HHHH SSSS VVVV.
+# H: 0-1000 (axe horizontal du selecteur app) - confirme SANS AUCUN EFFET
+#    visuel sur le modele de LED de test (mono-couleur/blanc reglable qui
+#    reutilise le template DP generique RGB de Tuya). Expose quand meme en
+#    HS color pour les variantes de ce produit qui auraient une vraie LED
+#    RGB - a verifier au cas par cas.
+# S: 0-1000 (axe vertical du selecteur app) - effet visuel non confirme
+#    isolement, expose par coherence avec le picker de l'app.
+# V: 0-1000 - luminosite reelle, confirme fonctionnel.
 COLOUR_VALUE_MAX = 1000
+COLOUR_HUE_MAX = 1000  # PAS 360: confirme empiriquement que ce device utilise
+                        # une echelle 0-1000 sur l'axe H, pas la convention HSV standard 0-360
+COLOUR_SATURATION_MAX = 1000
 
 DEFAULT_SCAN_INTERVAL_SECONDS = 30
+CONF_SCENES = "scenes"  # reserve pour une future gestion de scenes custom via l'UI
+
+# Scenes capturees le 20/07/2026 en selectionnant chaque preset dans l'app
+# Mirador puis en lisant la valeur brute renvoyee par le device (format
+# binaire dreamlight_scene_mode non documente publiquement - capture
+# directe, pas de decodage). Devrait fonctionner sur tout appareil partageant
+# le meme modelId Tuya ("eostuw"); si vos scenes different, recapturez-les
+# avec le script capture_scenes.py du repo (dossier /tools).
+SCENES: dict[str, str] = {
+    "Port Fleuri": "AQEAZGTAAABkATheATheASk6ASk6AQ9RAQ9RAT1kAT1kAANdAANdACddACddACddAS1VAS1V",
+    "Fleurs de lotus": "AQIAZGTAAABkAFRkAFRkAGFkAGFkAJJkAJJkALdeALdeAS4tAS4tARdIARdIAUVUAUVUAUVU",
+    "Bleu Islandais": "AQMKUlLgAABkAMFhALQwALVSAMRj",
+    "Les vagues des saules": "AQQAZGTAAABkAF5QAF5QAF5QAJ1fAJ1fAJ1fAKxTAKxTAKxTAJRkAJRkAJRkAMtbAMtbAMtb",
+    "Glacier Express": "AQUKZGRgAABkAJJfAMZg",
+    "Mer de nuages": "AQYDXl5gAABkADgvAB5cANVFARpk",
+    "Feux d'artifice en mer": "AQcCUVGAAABkAL9fAQBZAURgAAFk",
+    "Feuille d'érable": "AQgAVFTAAABkAB9kAB9kAB9kAB9kABhkABhkABhkABhkAClkAClkAClkAClkABRkABRkABRk",
+}
