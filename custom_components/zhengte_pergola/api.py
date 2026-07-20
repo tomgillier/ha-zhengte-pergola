@@ -49,6 +49,15 @@ class PergolaApi:
             for prop in resp["result"]["properties"]
         }
 
+    def list_devices(self, uid: str) -> list[dict[str, Any]]:
+        """Liste les appareils lies au compte app (UID) via l'API v1.0
+        standard - fonctionne independamment du fait que le device ait un
+        schema Tuya standard ou custom, contrairement au controle."""
+        resp = self._openapi.get(f"/v1.0/users/{uid}/devices")
+        if not resp.get("success"):
+            raise PergolaApiError(f"Echec de la liste des appareils: {resp}")
+        return resp.get("result", [])
+
     def send_property(self, code: str, value: Any) -> None:
         """Envoie une commande via l'API v2.0 Send Property.
 

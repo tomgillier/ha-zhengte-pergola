@@ -2,18 +2,26 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connect to the pergola (Tuya Cloud)",
-        "description": "Tuya IoT Platform project credentials and the pergola's Device ID (category 'zigbeecm', non-standard Tuya schema - see README).",
+        "title": "Connect to Tuya Cloud",
+        "description": "Credentials from your Tuya IoT Platform project (Cloud > Development > Overview) and the linked app account's UID (Cloud > Devices > Link App Account).",
         "data": {
           "access_id": "Access ID (Client ID)",
           "access_secret": "Access Secret",
           "region": "Data Center",
-          "device_id": "Pergola Device ID"
+          "uid": "Linked account UID"
+        }
+      },
+      "choose_device": {
+        "title": "Choose your pergola",
+        "description": "Select the device to add from the list of devices linked to this account.",
+        "data": {
+          "device_id": "Device"
         }
       }
     },
     "error": {
-      "cannot_connect": "Could not connect - check Access ID/Secret, Data Center, and Device ID",
+      "cannot_connect": "Could not connect - check Access ID/Secret, Data Center, and UID",
+      "no_devices": "No devices found for this UID",
       "unknown": "Unexpected error"
     },
     "abort": {

@@ -6,6 +6,7 @@ CONF_ACCESS_ID = "access_id"
 CONF_ACCESS_SECRET = "access_secret"
 CONF_REGION = "region"
 CONF_DEVICE_ID = "device_id"
+CONF_UID = "uid"  # UID du compte app lie (Cloud > Devices > Link App Account)
 
 REGION_ENDPOINTS = {
     "eu": "https://openapi.tuyaeu.com",
