@@ -2,15 +2,18 @@
 
 Couleur/luminosite pilotees via colour_data (12 caracteres hex, HHHH SSSS
 VVVV). Scenes (dreamlight_scene_mode) exposees via le mecanisme "effect"
-standard de Home Assistant.
+standard de Home Assistant (necessite LightEntityFeature.EFFECT, sans quoi
+HA ignore silencieusement effect_list/effect).
 
-Point important: quand une scene est active (work_mode == "scene"), changer
-la luminosite ou la couleur n'a pas de sens pour le device (c'est l'animation
-qui pilote la LED, pas colour_data). Des qu'on demande un changement de
-luminosite/couleur manuel, on bascule donc automatiquement work_mode sur
-"colour" pour annuler la scene en cours - HA n'a pas de moyen propre de
-"griser" un slider de luminosite conditionnellement, donc ce comportement
-(annulation implicite de la scene) est la solution la plus naturelle.
+Quand une scene est active (work_mode == "scene"), changer la luminosite
+ou la couleur n'a pas de sens pour le device (c'est l'animation qui pilote
+la LED, pas colour_data). Des qu'on demande un changement manuel, on
+bascule donc automatiquement work_mode sur "colour" pour annuler la scene.
+
+L'envoi reel des commandes passe par coordinator.queue_command(), qui
+debounce les appels rapproches (drag d'un color-picker) et annule tout
+refresh differe obsolete - sans ca, un refresh en retard base sur une
+commande precedente peut ecraser un choix plus recent ("rollback").
 """
 
 from __future__ import annotations
@@ -18,7 +21,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from homeassistant.components.light import ColorMode, LightEntity
+from homeassistant.components.light import ColorMode, LightEntity, LightEntityFeature
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -40,13 +43,10 @@ from .coordinator import PergolaCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
-# Valeur inversee {raw_scene_value: name} pour retrouver le nom de la scene
-# active a partir de la valeur brute lue sur le device.
 _SCENES_BY_VALUE = {v: k for k, v in SCENES.items()}
 
 
 def _parse_colour_data(colour_data: str | None) -> tuple[int, int, int]:
-    """Retourne (H, S, V), chacun 0-1000. Valeurs par defaut si absent."""
     if not colour_data or len(colour_data) < 12:
         return 0, COLOUR_SATURATION_MAX, COLOUR_VALUE_MAX
     try:
@@ -79,6 +79,7 @@ class PergolaLight(CoordinatorEntity[PergolaCoordinator], LightEntity):
     _attr_name = "Eclairage"
     _attr_supported_color_modes = {ColorMode.HS}
     _attr_color_mode = ColorMode.HS
+    _attr_supported_features = LightEntityFeature.EFFECT
 
     def __init__(self, coordinator: PergolaCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator)
@@ -96,8 +97,6 @@ class PergolaLight(CoordinatorEntity[PergolaCoordinator], LightEntity):
     @property
     def hs_color(self) -> tuple[float, float] | None:
         h, s, _ = _parse_colour_data(self.coordinator.data.get(DP_COLOUR_DATA))
-        # HA attend H en 0-360 et S en 0-100 pour hs_color, quel que soit
-        # l'echelle native du device (confirmee 0-1000 pour les deux ici).
         return (h / COLOUR_HUE_MAX * 360, s / COLOUR_SATURATION_MAX * 100)
 
     @property
@@ -115,15 +114,11 @@ class PergolaLight(CoordinatorEntity[PergolaCoordinator], LightEntity):
         properties: dict[str, Any] = {DP_SWITCH_LED: True}
 
         if "effect" in kwargs:
-            effect_name = kwargs["effect"]
-            raw = SCENES.get(effect_name)
+            raw = SCENES.get(kwargs["effect"])
             if raw is not None:
                 properties[DP_WORK_MODE] = "scene"
                 properties[DP_SCENE_MODE] = raw
         elif "hs_color" in kwargs or "brightness" in kwargs:
-            # Demande de couleur/luminosite manuelle: on annule une scene
-            # eventuellement active en repassant en mode colour, et on
-            # reconstruit colour_data en ne changeant que ce qui est demande.
             current_h, current_s, current_v = _parse_colour_data(
                 self.coordinator.data.get(DP_COLOUR_DATA)
             )
@@ -139,17 +134,7 @@ class PergolaLight(CoordinatorEntity[PergolaCoordinator], LightEntity):
                 current_h, current_s, current_v
             )
 
-        await self.hass.async_add_executor_job(
-            self.coordinator.api.send_properties, properties
-        )
-
-        # Retour instantane dans HA, sans attendre le prochain polling cloud.
-        self.coordinator.apply_optimistic_update(properties)
-        self.coordinator.schedule_delayed_refresh()
+        self.coordinator.queue_command(properties)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        await self.hass.async_add_executor_job(
-            self.coordinator.api.send_property, DP_SWITCH_LED, False
-        )
-        self.coordinator.apply_optimistic_update({DP_SWITCH_LED: False})
-        self.coordinator.schedule_delayed_refresh()
+        self.coordinator.queue_command({DP_SWITCH_LED: False})

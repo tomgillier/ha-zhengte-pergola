@@ -50,17 +50,15 @@ ANGLE_MAX = 120
 ANGLE_STEP = 5
 
 # colour_data: 12 caracteres hex = HHHH SSSS VVVV.
-# H: 0-1000 (axe horizontal du selecteur app) - confirme SANS AUCUN EFFET
-#    visuel sur le modele de LED de test (mono-couleur/blanc reglable qui
-#    reutilise le template DP generique RGB de Tuya). Expose quand meme en
-#    HS color pour les variantes de ce produit qui auraient une vraie LED
-#    RGB - a verifier au cas par cas.
-# S: 0-1000 (axe vertical du selecteur app) - effet visuel non confirme
-#    isolement, expose par coherence avec le picker de l'app.
+# H: 0-360 (PAS 0-1000 - erreur de calibration initiale corrigee le 20/07:
+#    l'axe "0 a 1000" observe dans l'app est la resolution du curseur UI,
+#    pas la plage reelle du DP, qui est bien 0-360 comme documente a
+#    l'origine par le fabricant). Au-dela de 360, comportement indefini
+#    (repli observe sur une couleur par defaut).
+# S: 0-1000 (axe vertical du selecteur app) - confirme.
 # V: 0-1000 - luminosite reelle, confirme fonctionnel.
 COLOUR_VALUE_MAX = 1000
-COLOUR_HUE_MAX = 1000  # PAS 360: confirme empiriquement que ce device utilise
-                        # une echelle 0-1000 sur l'axe H, pas la convention HSV standard 0-360
+COLOUR_HUE_MAX = 360
 COLOUR_SATURATION_MAX = 1000
 
 DEFAULT_SCAN_INTERVAL_SECONDS = 30

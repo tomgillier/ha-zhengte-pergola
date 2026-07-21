@@ -97,24 +97,14 @@ class PergolaCover(CoordinatorEntity[PergolaCoordinator], CoverEntity):
         current_angle = self.coordinator.data.get(DP_ANGLE_STATE_1, 0) or 0
         direction = "opening" if angle > current_angle else "closing"
 
-        await self.hass.async_add_executor_job(
-            self.coordinator.api.send_property, DP_ANGLE_ADJUST_ALL, angle
-        )
-
-        # Retour instantane dans HA: on suppose que la commande va aboutir
-        # a l'angle demande, sans attendre le prochain polling cloud.
-        self.coordinator.apply_optimistic_update(
+        self.coordinator.queue_command(
             {
+                DP_ANGLE_ADJUST_ALL: angle,
                 DP_ANGLE_STATE_1: angle,
                 DP_ANGLE_STATE_2: angle,
                 DP_WORK_STATE: direction,
             }
         )
-        # Reconciliation avec l'etat reel une fois le moteur arrive en
-        # position (l'angle optimiste ci-dessus peut differer legerement
-        # de la position finale reelle si le pas de 5 a arrondi differemment
-        # cote firmware).
-        self.coordinator.schedule_delayed_refresh()
 
     async def async_open_cover(self, **kwargs: Any) -> None:
         await self.async_set_cover_position(position=100)
