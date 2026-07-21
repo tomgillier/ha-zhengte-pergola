@@ -7,16 +7,13 @@ from typing import Any
 
 import voluptuous as vol
 from homeassistant import config_entries
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.selector import (
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
-    TextSelector,
-    TextSelectorConfig,
-    TextSelectorType,
 )
 
 from .api import PergolaApi, PergolaApiError
@@ -25,7 +22,6 @@ from .const import (
     CONF_ACCESS_SECRET,
     CONF_DEVICE_ID,
     CONF_REGION,
-    CONF_SCENES,
     CONF_UID,
     DOMAIN,
     REGION_ENDPOINTS,
@@ -128,72 +124,6 @@ class ZhengtePergolaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     vol.Required(CONF_DEVICE_ID): SelectSelector(
                         SelectSelectorConfig(
                             options=options, mode=SelectSelectorMode.DROPDOWN
-                        )
-                    )
-                }
-            ),
-            errors=errors,
-        )
-
-    @staticmethod
-    @callback
-    def async_get_options_flow(
-        config_entry: config_entries.ConfigEntry,
-    ) -> "PergolaOptionsFlow":
-        return PergolaOptionsFlow(config_entry)
-
-
-class PergolaOptionsFlow(config_entries.OptionsFlow):
-    """Gere la liste des scenes lumineuses capturees par l'utilisateur.
-
-    Format attendu: une ligne par scene, "nom=valeur_brute" (la valeur
-    brute est celle renvoyee par dreamlight_scene_mode - voir
-    capture_scenes.py fourni dans le repo pour les recuperer depuis l'app
-    Mirador)."""
-
-    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
-        self.config_entry = config_entry
-
-    async def async_step_init(
-        self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
-        errors: dict[str, str] = {}
-        current_scenes: dict[str, str] = self.config_entry.options.get(
-            CONF_SCENES, {}
-        )
-
-        if user_input is not None:
-            scenes: dict[str, str] = {}
-            raw_text = user_input.get(CONF_SCENES, "")
-            for line_no, line in enumerate(raw_text.splitlines(), start=1):
-                line = line.strip()
-                if not line:
-                    continue
-                if "=" not in line:
-                    errors["base"] = "invalid_scene_format"
-                    break
-                name, _, value = line.partition("=")
-                name = name.strip()
-                value = value.strip()
-                if not name or not value:
-                    errors["base"] = "invalid_scene_format"
-                    break
-                scenes[name] = value
-
-            if not errors:
-                return self.async_create_entry(title="", data={CONF_SCENES: scenes})
-
-        default_text = "\n".join(
-            f"{name}={value}" for name, value in current_scenes.items()
-        )
-
-        return self.async_show_form(
-            step_id="init",
-            data_schema=vol.Schema(
-                {
-                    vol.Optional(CONF_SCENES, default=default_text): TextSelector(
-                        TextSelectorConfig(
-                            type=TextSelectorType.TEXT, multiline=True
                         )
                     )
                 }

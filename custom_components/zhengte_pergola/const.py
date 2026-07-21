@@ -62,7 +62,6 @@ COLOUR_HUE_MAX = 360
 COLOUR_SATURATION_MAX = 1000
 
 DEFAULT_SCAN_INTERVAL_SECONDS = 30
-CONF_SCENES = "scenes"  # reserve pour une future gestion de scenes custom via l'UI
 
 # Scenes capturees le 20/07/2026 en selectionnant chaque preset dans l'app
 # Mirador puis en lisant la valeur brute renvoyee par le device (format
