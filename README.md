@@ -64,19 +64,39 @@ Pas de support "stop" en cours de course : aucun DP de ce type n'existe
 dans le modèle du fabricant (seul `stop_reset` existe et concerne
 uniquement la calibration).
 
-## Installation
+## Contenu de ce repo
 
-### Via HACS (dépôt personnalisé)
+Ce repo contient **deux choses distinctes** à installer séparément dans HACS :
+
+1. **L'intégration** (`custom_components/zhengte_pergola/`) — la connexion cloud Tuya, les entités `cover` et `light`
+2. **La carte Lovelace** (`pergola-light-card.js`) — une carte de dashboard personnalisée (titre/sous-titre, barre de luminosité, boutons couleur/scène) pour afficher l'entité `light` de façon plus riche qu'une tuile standard
+
+## Installation via HACS
+
+Comme ce repo sert les deux usages, il faut l'ajouter **deux fois** dans HACS — une fois par catégorie :
+
+### 1. L'intégration
 
 1. HACS → Intégrations → ⋮ → Dépôts personnalisés
-2. URL de ce repo, catégorie "Integration"
+2. URL de ce repo, catégorie **Integration**
 3. Installer "Zhengte/Mirador Pergola (Tuya Cloud)"
 4. Redémarrer Home Assistant
-5. Paramètres → Appareils et services → Ajouter une intégration → chercher "Zhengte/Mirador Pergola"
+5. Paramètres → Appareils et services → Ajouter une intégration → chercher "Zhengte" ou "Mirador"
 
-### Manuelle
+### 2. La carte Lovelace
 
-Copier `custom_components/zhengte_pergola/` dans `<config>/custom_components/`, redémarrer HA, puis ajouter l'intégration comme ci-dessus.
+1. HACS → Frontend → ⋮ → Dépôts personnalisés
+2. La **même URL** de ce repo, catégorie **Dashboard**
+3. Installer "Pergola Light Card"
+4. La ressource Lovelace s'ajoute automatiquement (sinon : Paramètres → Tableaux de bord → ⋮ → Ressources → vérifier `/hacsfiles/ha-zhengte-pergola/pergola-light-card.js`)
+5. Rafraîchir le navigateur (Ctrl+Shift+R)
+
+### Utilisation de la carte
+
+```yaml
+type: custom:pergola-light-card
+entity: light.pergola_eclairage
+```
 
 ## Configuration requise
 
