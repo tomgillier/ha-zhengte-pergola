@@ -116,3 +116,4 @@ Le config flow demande :
 ## Licence
 
 MIT.
+Tom Gillier
