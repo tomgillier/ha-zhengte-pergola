@@ -1,8 +1,6 @@
 {
   "name": "Zhengte/Mirador Pergola (Tuya Cloud)",
   "render_readme": true,
-  "domains": ["cover", "light"],
   "homeassistant": "2024.1.0",
-  "filename": "pergola-light-card.js",
-  "content_in_root": true
+  "filename": "pergola-light-card.js"
 }

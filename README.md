@@ -66,30 +66,27 @@ uniquement la calibration).
 
 ## Contenu de ce repo
 
-Ce repo contient **deux choses distinctes** à installer séparément dans HACS :
+Ce repo contient **deux choses distinctes** :
 
 1. **L'intégration** (`custom_components/zhengte_pergola/`) — la connexion cloud Tuya, les entités `cover` et `light`
 2. **La carte Lovelace** (`pergola-light-card.js`) — une carte de dashboard personnalisée (titre/sous-titre, barre de luminosité, boutons couleur/scène) pour afficher l'entité `light` de façon plus riche qu'une tuile standard
 
-## Installation via HACS
-
-Comme ce repo sert les deux usages, il faut l'ajouter **deux fois** dans HACS — une fois par catégorie :
+## Installation (Marketplace de Home Assistant ≥ 2026.11, ex-HACS)
 
 ### 1. L'intégration
 
-1. HACS → Intégrations → ⋮ → Dépôts personnalisés
-2. URL de ce repo, catégorie **Integration**
-3. Installer "Zhengte/Mirador Pergola (Tuya Cloud)"
-4. Redémarrer Home Assistant
-5. Paramètres → Appareils et services → Ajouter une intégration → chercher "Zhengte" ou "Mirador"
+1. Paramètres → Marketplace → **Ajouter depuis un lien** → `tomgillier/ha-zhengte-pergola`, type **Intégration**
+2. Installer "Zhengte/Mirador Pergola (Tuya Cloud)", redémarrer Home Assistant
+3. Paramètres → Appareils et services → Ajouter une intégration → chercher "Zhengte" ou "Mirador"
 
 ### 2. La carte Lovelace
 
-1. HACS → Frontend → ⋮ → Dépôts personnalisés
-2. La **même URL** de ce repo, catégorie **Dashboard**
-3. Installer "Pergola Light Card"
-4. La ressource Lovelace s'ajoute automatiquement (sinon : Paramètres → Tableaux de bord → ⋮ → Ressources → vérifier `/hacsfiles/ha-zhengte-pergola/pergola-light-card.js`)
-5. Rafraîchir le navigateur (Ctrl+Shift+R)
+Au choix :
+
+- **Marketplace** : ajouter le **même lien** une seconde fois, type **Tableau de bord** (Dashboard), installer "Pergola Light Card" ; la ressource Lovelace est ajoutée automatiquement.
+- **À la main** : copier `pergola-light-card.js` dans `/config/www/`, puis Paramètres → Tableaux de bord → ⋮ → Ressources → ajouter `/local/pergola-light-card.js` (type module).
+
+Rafraîchir ensuite le navigateur (Ctrl+Shift+R).
 
 ### Utilisation de la carte
 
@@ -115,5 +112,10 @@ Le config flow demande :
 
 ## Licence
 
-MIT.
-Tom Gillier
+MIT (voir `LICENSE`).
+
+## Développement
+
+Le dépôt de travail est sur un GitLab privé ; GitHub en est le miroir lu par le
+Marketplace. Une version = un tag `vX.Y.Z` (même version que `manifest.json`),
+la release GitHub est créée automatiquement.
