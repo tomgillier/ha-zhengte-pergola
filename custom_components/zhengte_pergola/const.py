@@ -67,8 +67,10 @@ DEFAULT_SCAN_INTERVAL_SECONDS = 30
 # Mirador puis en lisant la valeur brute renvoyee par le device (format
 # binaire dreamlight_scene_mode non documente publiquement - capture
 # directe, pas de decodage). Devrait fonctionner sur tout appareil partageant
-# le meme modelId Tuya ("eostuw"); si vos scenes different, recapturez-les
-# avec le script capture_scenes.py du repo (dossier /tools).
+# le meme modelId Tuya ("eostuw"); si vos scenes different, capturez-les a la
+# main en lisant dreamlight_scene_mode via
+# GET /v2.0/cloud/thing/{device_id}/shadow/properties apres avoir choisi la
+# scene dans l'app Mirador.
 SCENES: dict[str, str] = {
     "Port Fleuri": "AQEAZGTAAABkATheATheASk6ASk6AQ9RAQ9RAT1kAT1kAANdAANdACddACddACddAS1VAS1V",
     "Fleurs de lotus": "AQIAZGTAAABkAFRkAFRkAGFkAGFkAJJkAJJkALdeALdeAS4tAS4tARdIARdIAUVUAUVUAUVU",
